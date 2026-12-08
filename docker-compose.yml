@@ -1,0 +1,22 @@
+# Local PostgreSQL for development:  docker compose up -d
+# Credentials come from the .env file next to this one (see .env.example); nothing secret is written here.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-medislot}
+      POSTGRES_DB: ${POSTGRES_DB:-medislot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
+    ports:
+      - "127.0.0.1:5432:5432"   # reachable from this computer only
+    volumes:
+      - medislot-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  medislot-pgdata:
